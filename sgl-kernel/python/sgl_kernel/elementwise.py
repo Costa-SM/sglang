@@ -122,6 +122,25 @@ def rmsnorm(
         return _rmsnorm_internal(input, weight, eps, out, enable_pdl)
 
 
+def mixed_rmsnorm(
+    input: torch.Tensor,
+    weight: torch.Tensor,
+    eps: float = 1e-6,
+    out: Optional[torch.Tensor] = None,
+) -> torch.Tensor:
+    r"""RMSNorm low-precision activations using FP32 weights and accumulation.
+
+    ``input`` and ``out`` must be contiguous CUDA BF16 or FP16 tensors with
+    matching shapes. ``weight`` must be contiguous CUDA FP32. The final
+    dimension may be at most 1024; width 128 matches PyTorch's vectorized FP32
+    RMSNorm reduction and BF16/FP16 output bit-for-bit.
+    """
+    if out is None:
+        out = torch.empty_like(input)
+    torch.ops.sgl_kernel.mixed_rmsnorm_out.default(input, weight, eps, out)
+    return out
+
+
 def fused_add_rmsnorm(
     input: torch.Tensor,
     residual: torch.Tensor,

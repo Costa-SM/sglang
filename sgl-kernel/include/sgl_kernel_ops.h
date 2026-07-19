@@ -137,6 +137,8 @@ void infllm_v2_max_pooling_1d_varlen(
 void rmsnorm(at::Tensor& output, at::Tensor& input, at::Tensor& weight, double eps, bool enable_pdl);
 void sgl_fused_add_rmsnorm(
     torch::Tensor input, torch::Tensor residual, torch::Tensor weight, double eps, bool enable_pdl);
+void mixed_rmsnorm_out(
+    const at::Tensor& input, const at::Tensor& weight, double eps, at::Tensor& output);
 void musa_fused_add_rms_norm(
     torch::Tensor& input, torch::Tensor& residual, torch::Tensor& weight, double epsilon, bool enable_pdl);
 void gemma_rmsnorm(at::Tensor& output, at::Tensor& input, at::Tensor& weight, double eps, bool enable_pdl);
