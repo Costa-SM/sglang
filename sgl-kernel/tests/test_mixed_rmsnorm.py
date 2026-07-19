@@ -17,7 +17,9 @@ def _reference(input: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.T
 def test_mixed_rmsnorm_matches_fp32_weight_reference(dtype, shape):
     generator = torch.Generator(device="cuda").manual_seed(15_071 + len(shape))
     input = torch.randn(shape, device="cuda", dtype=dtype, generator=generator)
-    weight = torch.randn(shape[-1], device="cuda", dtype=torch.float32, generator=generator)
+    weight = torch.randn(
+        shape[-1], device="cuda", dtype=torch.float32, generator=generator
+    )
 
     actual = _run(input, weight, 1e-5)
     expected = _reference(input, weight, 1e-5)
@@ -29,9 +31,11 @@ def test_mixed_rmsnorm_matches_fp32_weight_reference(dtype, shape):
     assert torch.isfinite(actual).all()
 
 
-def test_mixed_rmsnorm_is_deterministic_at_production_width():
+def test_mixed_rmsnorm_is_deterministic_at_width_128():
     generator = torch.Generator(device="cuda").manual_seed(128)
-    input = torch.randn((4096, 128), device="cuda", dtype=torch.bfloat16, generator=generator)
+    input = torch.randn(
+        (4096, 128), device="cuda", dtype=torch.bfloat16, generator=generator
+    )
     weight = torch.randn(128, device="cuda", dtype=torch.float32, generator=generator)
 
     first = _run(input, weight, 1e-5)

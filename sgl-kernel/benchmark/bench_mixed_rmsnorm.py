@@ -85,11 +85,17 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--repetitions", type=int, default=20)
+    parser.add_argument(
+        "--rows",
+        type=int,
+        nargs="+",
+        default=[4096, 1_048_576],
+        help="Row counts to benchmark.",
+    )
     args = parser.parse_args()
-    results = [
-        _one_case(rows, args.warmup, args.repetitions)
-        for rows in (424 * 12, 16_384 * 8 * 12)
-    ]
+    if any(rows <= 0 for rows in args.rows):
+        parser.error("--rows values must be positive")
+    results = [_one_case(rows, args.warmup, args.repetitions) for rows in args.rows]
     for result in results:
         latency = result["latency_ms"]
         result["speedup_vs_source"] = (
